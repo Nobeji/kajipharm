@@ -1,0 +1,195 @@
+@import "tailwindcss";
+
+@font-face { font-family: "Inter Tight"; src: url("/fonts/InterTight-400.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Inter Tight"; src: url("/fonts/InterTight-500.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Inter Tight"; src: url("/fonts/InterTight-600.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+
+@theme {
+  --color-brand-50: #f0fdfa;
+  --color-brand-100: #ccfbf1;
+  --color-brand-200: #99f6e4;
+  --color-brand-400: #2dd4bf;
+  --color-brand-500: #14948a;
+  --color-brand-600: #0f766e;
+  --color-brand-700: #115e59;
+  --color-brand-800: #134e4a;
+  --color-brand-900: #042f2e;
+  --color-leaf-500: #1f9d5c;
+  --color-leaf-600: #17844c;
+  --color-ink: #0f172a;
+  --color-muted: #475569;
+  --color-line: #e2e8f0;
+
+  --font-sans: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root { --background: #ffffff; --foreground: var(--color-ink); }
+body { background: var(--background); color: var(--foreground); -webkit-font-smoothing: antialiased; }
+
+/* Tailwind 4 gives buttons the arrow cursor; show the hand on everything clickable */
+@layer base {
+  button,
+  [role="button"],
+  [type="button"],
+  [type="submit"],
+  [type="reset"],
+  [type="checkbox"],
+  [type="radio"],
+  select,
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"],
+  input:disabled,
+  select:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* Blue gradient text like "Sales Success" in the reference */
+.text-gradient {
+  background: linear-gradient(90deg, var(--color-brand-500) 0%, #0d9488 45%, var(--color-leaf-500) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Flowing blue silk background used on the blue bands */
+.blue-silk {
+  background-color: var(--color-brand-700);
+  background-image:
+    radial-gradient(120% 80% at 10% 0%, rgba(94, 234, 212, 0.55) 0%, transparent 55%),
+    radial-gradient(90% 120% at 100% 100%, rgba(4, 47, 46, 0.9) 0%, transparent 60%),
+    radial-gradient(60% 60% at 70% 30%, rgba(20, 184, 166, 0.6) 0%, transparent 70%),
+    linear-gradient(135deg, #0f766e 0%, #115e59 50%, #134e4a 100%);
+}
+
+.silk-lines {
+  background-image: repeating-radial-gradient(
+    ellipse at 0% 100%,
+    rgba(255, 255, 255, 0.07) 0px,
+    rgba(255, 255, 255, 0.07) 1px,
+    transparent 2px,
+    transparent 28px
+  );
+}
+
+/*
+ * Dark mode for the whole site and every app. The "theme-dark" class sits on
+ * <html> (from the shared m360-theme cookie). Theme colour tokens are
+ * redefined, and the few fixed light colours are mapped to dark ones.
+ */
+.theme-dark {
+  color-scheme: dark;
+  --background: #000000;
+  --foreground: #f5f5f5;
+  /* Pure black and neutral greys; blue stays only on buttons and highlights */
+  --color-ink: #f5f5f5;
+  --color-muted: #a3a3a3;
+  --color-line: #262626;
+  --color-brand-50: #f0fdfa;
+  --color-brand-100: #ccfbf1;
+  --color-brand-200: #3a3a3a;
+  --surface: #0f0f0f;
+  --surface-sunken: #000000;
+  --surface-hover: #1c1c1c;
+}
+.theme-dark .bg-white,
+.theme-dark .bg-white\/80,
+.theme-dark .bg-white\/85,
+.theme-dark .bg-white\/95 {
+  background-color: var(--surface);
+}
+/* The dashboard root carries both classes, so match it as well as its children */
+.theme-dark.bg-\[\#f7f8fc\],
+.theme-dark .bg-\[\#f7f8fc\] {
+  background-color: var(--surface-sunken);
+}
+.theme-dark .bg-\[\#f0fdfa\],
+.theme-dark .bg-\[\#f1f2f6\],
+.theme-dark .bg-\[\#f1f3fa\],
+.theme-dark .bg-\[\#eef0f6\] {
+  background-color: var(--surface-hover);
+}
+.theme-dark .hover\:bg-\[\#f0fdfa\]:hover,
+.theme-dark .hover\:bg-\[\#f7f8fc\]:hover {
+  background-color: var(--surface-hover);
+}
+.theme-dark .text-brand-600,
+.theme-dark .text-brand-700 {
+  color: #5eead4;
+}
+.theme-dark .bg-brand-50,
+.theme-dark .bg-brand-50\/40,
+.theme-dark .hover\:bg-brand-50:hover {
+  background-color: rgb(15 118 110 / 0.14);
+}
+.theme-dark .border-brand-100 {
+  border-color: rgb(15 118 110 / 0.28);
+}
+.theme-dark .bg-ink {
+  background-color: #000;
+}
+.theme-dark .bg-ink\/30,
+.theme-dark .bg-ink\/40 {
+  background-color: rgb(0 0 0 / 0.6);
+}
+.theme-dark .bg-emerald-50 { background-color: rgb(16 185 129 / 0.14); }
+.theme-dark .text-emerald-700 { color: #6ee7b7; }
+.theme-dark .bg-amber-50 { background-color: rgb(245 158 11 / 0.14); }
+.theme-dark .text-amber-700,
+.theme-dark .text-amber-800 { color: #fcd34d; }
+.theme-dark .bg-red-50,
+.theme-dark .hover\:bg-red-50:hover { background-color: rgb(239 68 68 / 0.14); }
+.theme-dark .text-red-600,
+.theme-dark .text-red-700 { color: #fca5a5; }
+.theme-dark .border-red-200 { border-color: rgb(239 68 68 / 0.35); }
+.theme-dark .shadow-xl,
+.theme-dark .shadow-2xl { --tw-shadow-color: rgb(0 0 0 / 0.6); }
+
+/* Sidebar menus: a thin brand blue scrollbar (Firefox: scrollbar-*, Chrome/Edge/Safari: ::-webkit-scrollbar) */
+@supports not selector(::-webkit-scrollbar) { .nav-scroll { scrollbar-width: thin; scrollbar-color: #0f766e transparent; } }
+.nav-scroll::-webkit-scrollbar { width: 5px; }
+.nav-scroll::-webkit-scrollbar-track { background: transparent; }
+.nav-scroll::-webkit-scrollbar-thumb { background: #0f766e; border-radius: 999px; }
+.nav-scroll::-webkit-scrollbar-thumb:hover { background: #115e59; }
+.nav-scroll::-webkit-scrollbar-button { display: none; height: 0; }
+
+/*
+ * Every other scrollbar on the site and in the apps (page, tables, lists, modals, drop down menus):
+ * the same thin brand blue. Low specificity on purpose, so a place that hides its scrollbar on
+ * purpose (inline style or a class) still wins. Safari and phones draw their own menus for a
+ * <select>; Chrome and Edge on a computer use this.
+ */
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: #0f766e transparent; } }
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: #0f766e; border-radius: 999px; }
+*::-webkit-scrollbar-thumb:hover { background: #115e59; }
+*::-webkit-scrollbar-button { display: none; height: 0; width: 0; }
+*::-webkit-scrollbar-corner { background: transparent; }
+
+.theme-dark select,
+.theme-dark option,
+.theme-dark optgroup {
+  background-color: var(--surface);
+  color: var(--foreground);
+}
+.theme-dark option:checked {
+  background-color: #2a2a2a;
+}
+
+/*
+ * iPhone Safari zooms the page when a field with text under 16px gets focus.
+ * Touch screens get 16px in every field so typing never zooms; computers keep the smaller size.
+ */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
