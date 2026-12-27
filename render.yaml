@@ -13,7 +13,8 @@ services:
     name: kajipharm-pos
     runtime: node
     plan: free
-    buildCommand: npm install -g pnpm@9.15.9 && pnpm install --frozen-lockfile && pnpm run build
+    # Render's Node image already ships with pnpm (do not npm install -g pnpm: /usr/lib is read-only)
+    buildCommand: pnpm install --frozen-lockfile && pnpm run build
     # setup is idempotent: applies pending migrations and creates kajiadmin only if missing
     startCommand: pnpm run setup && pnpm start
     healthCheckPath: /health

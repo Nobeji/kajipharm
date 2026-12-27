@@ -28,8 +28,9 @@ Mfumo huu una Node/Express + PostgreSQL + HttpOnly cookies, kwa hiyo unahitaji W
 2. **New → Web Service** → repo `kajipharm`:
    - **Build Command:**
      ```bash
-     npm install -g pnpm@9.15.9 && pnpm install --frozen-lockfile && pnpm run build
+     pnpm install --frozen-lockfile && pnpm run build
      ```
+     *(Usiongeze `npm install -g pnpm`: pnpm tayari ipo kwenye Render, na `/usr/lib/node_modules` ni read-only → EROFS.)*
    - **Start Command:**
      ```bash
      pnpm run setup && pnpm start
