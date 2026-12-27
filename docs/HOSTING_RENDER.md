@@ -20,7 +20,7 @@ Mfumo huu una Node/Express + PostgreSQL + HttpOnly cookies, kwa hiyo unahitaji W
 5. Fungua URL ya `kajipharm-pos` (mfano `https://kajipharm-pos.onrender.com`)
 6. Login: `kajiadmin` / `kajipharm26` → **Badili password kwenye Settings mara moja.**
 
-`startCommand` inarun `pnpm run setup && pnpm start`: migrations zinatumika na admin anatengenezwa mara ya kwanza pekee; data yako haifutiki kwenye redeploy.
+`startCommand` inarun `pnpm run setup --sample && pnpm start`: migrations zinatumika, admin anatengenezwa mara ya kwanza pekee, na **sample data (dawa 10 + batches) zinapakiwa tu kama jedwali la `medicines` bado tupu**; data yako haifutiki kwenye redeploy. Ukitaka kuanza bila dawa za mfano, ondoa `--sample` kwenye `render.yaml`.
 
 ## Njia ya mwongozo (bila Blueprint)
 
@@ -33,7 +33,7 @@ Mfumo huu una Node/Express + PostgreSQL + HttpOnly cookies, kwa hiyo unahitaji W
      *(Usiongeze `npm install -g pnpm`: pnpm tayari ipo kwenye Render, na `/usr/lib/node_modules` ni read-only → EROFS.)*
    - **Start Command:**
      ```bash
-     pnpm run setup && pnpm start
+     pnpm run setup --sample && pnpm start
      ```
    - **Health Check Path:** `/health`
    - **Environment Variables:**

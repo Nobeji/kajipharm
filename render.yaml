@@ -15,8 +15,9 @@ services:
     plan: free
     # Render's Node image already ships with pnpm (do not npm install -g pnpm: /usr/lib is read-only)
     buildCommand: pnpm install --frozen-lockfile && pnpm run build
-    # setup is idempotent: applies pending migrations and creates kajiadmin only if missing
-    startCommand: pnpm run setup && pnpm start
+    # setup is idempotent: applies pending migrations, creates kajiadmin only if missing,
+    # and loads sample medicines ONLY when the medicines table is empty.
+    startCommand: pnpm run setup --sample && pnpm start
     healthCheckPath: /health
     envVars:
       - key: DATABASE_URL
