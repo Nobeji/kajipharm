@@ -4,6 +4,7 @@ import { Alert, Button, FormModal, Modal } from '@/components/kit';
 import { ReceiptView } from '@/components/Receipt';
 import { api, useApi, type Customer, type Medicine } from '@/lib/api';
 import { METHOD_LABEL, num, PAY_METHODS, tzs } from '@/lib/format';
+import { t } from '@/lib/i18n';
 
 const small = 'mt-1 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-brand-500';
 const digits = (v: string) => v.replace(/\D/g, '');
@@ -98,17 +99,17 @@ export default function Sell() {
   const cartPanel = (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 items-center justify-between">
-        <h2 className="text-base font-medium text-ink">Cart</h2>
+        <h2 className="text-base font-medium text-ink">{t("Cart")}</h2>
         {itemCount > 0 && (
           <div className="flex items-center gap-3 text-xs text-muted">
             <span>{num(itemCount)} {itemCount === 1 ? 'item' : 'items'}</span>
-            <button type="button" onClick={() => setCart({})} className="font-medium text-red-600 hover:underline">Clear</button>
+            <button type="button" onClick={() => setCart({})} className="font-medium text-red-600 hover:underline">{t("Clear")}</button>
           </div>
         )}
       </div>
 
       <div className="mt-4 min-h-[72px] flex-1 space-y-2 overflow-y-auto">
-        {lines.length === 0 && <p className="py-10 text-center text-sm text-muted">Scan or tap a medicine to add it.</p>}
+        {lines.length === 0 && <p className="py-10 text-center text-sm text-muted">{t("Scan or tap a medicine to add it.")}</p>}
         <AnimatePresence initial={false}>
           {lines.map(({ product, qty }) => (
             <motion.div key={product.id} layout initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} className="flex items-center gap-2 rounded-2xl bg-[#f7f8fc] p-3">
@@ -117,15 +118,15 @@ export default function Sell() {
                 <p className="text-xs text-muted">{tzs(product.price)}</p>
               </div>
               <div className="flex items-center gap-1">
-                <button type="button" onClick={() => add(product, -1)} aria-label={`One less ${product.name}`} className="grid h-8 w-8 place-items-center rounded-full bg-white text-ink shadow-sm hover:text-brand-600">−</button>
+                <button type="button" onClick={() => add(product, -1)} aria-label={`${t('One less ')}${product.name}`} className="grid h-8 w-8 place-items-center rounded-full bg-white text-ink shadow-sm hover:text-brand-600">−</button>
                 <input
-                  aria-label={`Quantity of ${product.name}`}
+                  aria-label={`${t('Quantity of ')}${product.name}`}
                   inputMode="numeric"
                   value={qty}
                   onChange={(e) => add(product, (Number(digits(e.target.value)) || 1) - qty)}
                   className="w-10 bg-transparent text-center text-sm font-medium outline-none"
                 />
-                <button type="button" onClick={() => add(product, 1)} disabled={qty >= product.sellable} aria-label={`One more ${product.name}`} className="grid h-8 w-8 place-items-center rounded-full bg-white text-ink shadow-sm hover:text-brand-600 disabled:opacity-40">+</button>
+                <button type="button" onClick={() => add(product, 1)} disabled={qty >= product.sellable} aria-label={`${t('One more ')}${product.name}`} className="grid h-8 w-8 place-items-center rounded-full bg-white text-ink shadow-sm hover:text-brand-600 disabled:opacity-40">+</button>
               </div>
               <p className="w-16 text-right text-sm font-medium text-ink">{num(qty * product.price)}</p>
             </motion.div>
@@ -136,20 +137,20 @@ export default function Sell() {
       <div className="mt-4 shrink-0 space-y-3 border-t border-line pt-4">
         <div className="grid grid-cols-2 gap-2">
           <label className="text-xs text-muted">
-            <span className="flex justify-between">Customer <button type="button" onClick={() => setNewCustomer({})} className="font-medium text-brand-600 hover:underline">+ New</button></span>
+            <span className="flex justify-between">{t("Customer")} <button type="button" onClick={() => setNewCustomer({})} className="font-medium text-brand-600 hover:underline">{t("+ New")}</button></span>
             <select value={customerId} onChange={(e) => setCustomerId(e.target.value)} className={small}>
-              <option value="">Walk-in</option>
+              <option value="">{t("Walk-in")}</option>
               {customers.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </label>
           <label className="text-xs text-muted">
-            Discount (TZS)
+            {t("Discount (TZS)")}
             <input inputMode="numeric" value={discount} onChange={(e) => setDiscount(digits(e.target.value))} placeholder="0" className={small} />
           </label>
         </div>
 
         <div>
-          <p className="text-xs text-muted">Payment method</p>
+          <p className="text-xs text-muted">{t("Payment method")}</p>
           <div className="mt-1 grid grid-cols-3 gap-1.5">
             {[...PAY_METHODS, 'credit'].map((m) => (
               <button key={m} type="button" onClick={() => setMethod(m)} className={`rounded-xl px-2 py-2 text-xs font-medium transition ${method === m ? 'bg-brand-600 text-white' : 'border border-line bg-white text-ink hover:border-brand-400'}`}>
@@ -162,29 +163,29 @@ export default function Sell() {
         {method === 'cash' && (
           <div className="grid grid-cols-2 gap-2">
             <label className="text-xs text-muted">
-              Cash received
+              {t("Cash received")}
               <input inputMode="numeric" value={received} onChange={(e) => setReceived(digits(e.target.value))} placeholder={String(total)} className={small} />
             </label>
             <div className="text-xs text-muted">
-              Change
+              {t("Change")}
               <p className="mt-1 rounded-xl bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-700">{tzs(change)}</p>
             </div>
           </div>
         )}
         {method !== 'cash' && method !== 'credit' && (
           <label className="block text-xs text-muted">
-            Transaction reference (optional)
+            {t("Transaction reference (optional)")}
             <input value={reference} onChange={(e) => setReference(e.target.value)} className={small} />
           </label>
         )}
-        {method === 'credit' && !customerId && <p className="text-xs text-amber-700">Choose a customer to sell on credit.</p>}
-        {lines.some((l) => l.product.requires_prescription) && <p className="text-xs text-amber-700">Check the prescription before completing this sale.</p>}
+        {method === 'credit' && !customerId && <p className="text-xs text-amber-700">{t("Choose a customer to sell on credit.")}</p>}
+        {lines.some((l) => l.product.requires_prescription) && <p className="text-xs text-amber-700">{t("Check the prescription before completing this sale.")}</p>}
         {error && <Alert>{error}</Alert>}
 
         <div className="flex items-end justify-between">
           <div className="text-xs text-muted">
-            {discountValue > 0 && <p>Subtotal: {tzs(subtotal)}</p>}
-            <p>Total</p>
+            {discountValue > 0 && <p>{t("Subtotal:")} {tzs(subtotal)}</p>}
+            <p>{t("Total")}</p>
           </div>
           <p className="text-2xl font-semibold tracking-tight text-ink">{tzs(total)}</p>
         </div>
@@ -194,7 +195,7 @@ export default function Sell() {
           onClick={complete}
           className="w-full rounded-full bg-brand-600 py-3.5 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(15,118,110,0.30)] transition hover:bg-brand-700 disabled:opacity-50"
         >
-          {busy ? 'Saving...' : 'Complete sale'}
+          {busy ? t("Saving...") : t("Complete sale")}
         </button>
       </div>
     </div>
@@ -209,13 +210,13 @@ export default function Sell() {
               <circle cx="11" cy="11" r="7" />
               <path d="M20 20l-3.5-3.5" />
             </svg>
-            <input ref={searchRef} autoFocus value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onSearchKey} placeholder="Search medicine or scan barcode..." aria-label="Search medicine" className="w-full rounded-2xl border border-line bg-white py-3.5 pl-12 pr-4 text-sm text-ink outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100" />
+            <input ref={searchRef} autoFocus value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onSearchKey} placeholder={t("Search medicine or scan barcode...")} aria-label={t("Search medicine")} className="w-full rounded-2xl border border-line bg-white py-3.5 pl-12 pr-4 text-sm text-ink outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100" />
           </div>
 
           <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
             {[null, ...categories].map((c) => (
               <button key={c ?? 'all'} type="button" onClick={() => setCategory(c)} className={`shrink-0 rounded-full px-4 py-2 text-sm transition ${category === c ? 'bg-brand-600 text-white' : 'border border-line bg-white text-muted hover:text-ink'}`}>
-                {c ?? 'All'}
+                {c ?? t("All")}
               </button>
             ))}
           </div>
@@ -238,7 +239,7 @@ export default function Sell() {
                   <span className="pr-6 text-sm font-medium leading-snug text-ink">{p.name} {p.strength}</span>
                   <span className="mt-0.5 text-xs text-muted">{[p.generic_name, p.form].filter(Boolean).join(' · ')}</span>
                   <span className="mt-auto pt-3 text-base font-semibold text-brand-700">{tzs(p.price)}</span>
-                  <span className={`text-xs ${out ? 'text-red-600' : 'text-muted'}`}>{out ? (p.total_quantity > 0 ? 'Expired stock only' : 'Out of stock') : `${num(p.sellable)} in stock`}</span>
+                  <span className={`text-xs ${out ? 'text-red-600' : 'text-muted'}`}>{out ? (p.total_quantity > 0 ? t("Expired stock only") : t("Out of stock")) : `${num(p.sellable)}${t(' in stock')}`}</span>
                 </motion.button>
               );
             })}
@@ -253,21 +254,21 @@ export default function Sell() {
       {/* Phone: a bar at the bottom opens the cart */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 p-3 backdrop-blur lg:hidden">
         <button type="button" onClick={() => setCartOpen(true)} className="flex w-full items-center justify-between rounded-full bg-brand-600 px-5 py-3.5 text-sm font-semibold text-white">
-          <span>Cart ({num(itemCount)})</span>
+          <span>{t("Cart (")}{num(itemCount)})</span>
           <span>{tzs(total)}</span>
         </button>
       </div>
-      <Modal open={cartOpen} title="Checkout" onClose={() => setCartOpen(false)}>{cartPanel}</Modal>
+      <Modal open={cartOpen} title={t("Checkout")} onClose={() => setCartOpen(false)}>{cartPanel}</Modal>
 
-      <Modal open={receipt !== null} title="Sale complete" onClose={reset}>
-        {receipt && <ReceiptView sale={receipt}><Button onClick={reset}>New sale</Button></ReceiptView>}
+      <Modal open={receipt !== null} title={t("Sale complete")} onClose={reset}>
+        {receipt && <ReceiptView sale={receipt}><Button onClick={reset}>{t("New sale")}</Button></ReceiptView>}
       </Modal>
 
       <FormModal
-        title="New customer"
+        title={t("New customer")}
         initial={newCustomer}
         onClose={() => setNewCustomer(null)}
-        fields={[{ name: 'name', label: 'Name', required: true }, { name: 'phone', label: 'Phone', type: 'tel' }]}
+        fields={[{ name: 'name', label: t("Name"), required: true }, { name: 'phone', label: t("Phone"), type: 'tel' }]}
         onSubmit={async (v) => {
           const c = await api('customers', v);
           customers.reload();

@@ -2,6 +2,7 @@ import { useSession } from '@/App';
 import { Button } from '@/components/kit';
 import type { Settings } from '@/lib/api';
 import { dateTime, METHOD_LABEL, num, tzs } from '@/lib/format';
+import { t } from '@/lib/i18n';
 
 /* Names and settings are user input: escape before putting them in HTML */
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch] ?? ch);
@@ -27,18 +28,18 @@ export function ReceiptView({ sale, children }: { sale: any; children?: React.Re
   const { settings } = useSession();
   const lines = sale.items.map((it: any) => ({ ...it, label: `${it.name}${it.strength ? ` ${it.strength}` : ''}` }));
   const totals: [string, string][] = [
-    ...(sale.discount > 0 ? ([['Subtotal', num(sale.subtotal)], ['Discount', `-${num(sale.discount)}`]] as [string, string][]) : []),
-    ['TOTAL', tzs(sale.total)],
-    ['Paid by', METHOD_LABEL[sale.payment_method]],
-    ...(sale.payment_ref ? ([['Reference', sale.payment_ref]] as [string, string][]) : []),
-    ...(sale.payment_method === 'cash' ? ([['Received', num(sale.amount_tendered)], ['Change', num(sale.change_due)]] as [string, string][]) : []),
+    ...(sale.discount > 0 ? ([[t("Subtotal"), num(sale.subtotal)], [t("Discount"), `-${num(sale.discount)}`]] as [string, string][]) : []),
+    [t("TOTAL"), tzs(sale.total)],
+    [t("Paid by"), METHOD_LABEL[sale.payment_method]],
+    ...(sale.payment_ref ? ([[t("Reference"), sale.payment_ref]] as [string, string][]) : []),
+    ...(sale.payment_method === 'cash' ? ([[t("Received"), num(sale.amount_tendered)], [t("Change"), num(sale.change_due)]] as [string, string][]) : []),
   ];
-  const meta = [`Receipt: ${sale.receipt_no}`, dateTime(sale.created_at), `Served by: ${sale.cashier_name}`, ...(sale.customer_name ? [`Customer: ${sale.customer_name}`] : []), ...(sale.status === 'voided' ? ['*** VOIDED ***'] : [])];
+  const meta = [`${t('Receipt: ')}${sale.receipt_no}`, dateTime(sale.created_at), `${t('Served by: ')}${sale.cashier_name}`, ...(sale.customer_name ? [`${t('Customer: ')}${sale.customer_name}`] : []), ...(sale.status === 'voided' ? [t("*** VOIDED ***")] : [])];
 
   const html = () =>
     `${letterhead(settings)}${meta.map((m) => `<p>${esc(m)}</p>`).join('')}<hr><table>${lines
       .map((it: any) => `<tr><td>${esc(it.label)}<br>${it.quantity} x ${num(it.unit_price)}</td><td class="r">${num(it.line_total)}</td></tr>`)
-      .join('')}</table><hr><table>${totals.map(([k, v]) => `<tr class="${k === 'TOTAL' ? 'b' : ''}"><td>${k}</td><td class="r">${esc(v)}</td></tr>`).join('')}</table><hr><p class="c">${esc(settings.receipt_footer)}</p>`;
+      .join('')}</table><hr><table>${totals.map(([k, v]) => `<tr class="${k === t("TOTAL") ? 'b' : ''}"><td>${k}</td><td class="r">${esc(v)}</td></tr>`).join('')}</table><hr><p class="c">${esc(settings.receipt_footer)}</p>`;
 
   return (
     <div>
@@ -55,17 +56,17 @@ export function ReceiptView({ sale, children }: { sale: any; children?: React.Re
         ))}
         <div className="my-3 border-t border-dashed border-line" />
         {totals.map(([k, v]) => (
-          <div key={k} className={`flex justify-between ${k === 'TOTAL' ? 'text-sm font-semibold' : ''}`}><span>{k}</span><span>{v}</span></div>
+          <div key={k} className={`flex justify-between ${k === t("TOTAL") ? 'text-sm font-semibold' : ''}`}><span>{k}</span><span>{v}</span></div>
         ))}
         <p className="mt-3 text-center text-muted">{settings.receipt_footer}</p>
       </div>
       <div className="mt-5 flex flex-wrap justify-end gap-2">
-        <Button variant="ghost" onClick={() => printHtml(sale.receipt_no, html())}>Print</Button>
+        <Button variant="ghost" onClick={() => printHtml(sale.receipt_no, html())}>{t("Print")}</Button>
         <Button
           variant="ghost"
           onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent([settings.name, ...meta, ...lines.map((it: any) => `${it.label} x${it.quantity}  ${num(it.line_total)}`), ...totals.map(([k, v]) => `${k}: ${v}`), settings.receipt_footer].join('\n'))}`, '_blank', 'noopener')}
         >
-          WhatsApp
+          {t("WhatsApp")}
         </Button>
         {children}
       </div>

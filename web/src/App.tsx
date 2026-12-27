@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppShell } from '@/components/AppShell';
 import { api, useApi, type Settings, type User } from '@/lib/api';
+import { t, useI18n } from '@/lib/i18n';
 import { PAGES } from '@/pages';
 import LoginPage from '@/pages/Login';
 
@@ -17,6 +18,8 @@ export const useSession = () => useContext(SessionContext)!;
 const FALLBACK: Settings = { name: 'KAJIPharm', address: '', phone: '', tin: '', receipt_footer: '', expiry_days: 90 };
 
 export default function App() {
+  // Subscribing to language ensures every screen re-renders on EN/SW switch.
+  useI18n();
   const [user, setUser] = useState<User | null | undefined>(undefined);
 
   useEffect(() => {
@@ -31,7 +34,7 @@ export default function App() {
     setUser(null);
   }, []);
 
-  if (user === undefined) return <div className="grid min-h-screen place-items-center text-sm text-muted">Loading...</div>;
+  if (user === undefined) return <div className="grid min-h-screen place-items-center text-sm text-muted">{t('Loading...')}</div>;
   if (!user) return <LoginPage onSignedIn={setUser} />;
   return <Signed user={user} onSignOut={signOut} />;
 }

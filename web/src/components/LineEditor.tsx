@@ -1,6 +1,7 @@
 // Rows of medicines used by invoices and purchases.
 import { useState } from 'react';
 import { Alert, Button } from '@/components/kit';
+import { t } from '@/lib/i18n';
 
 export interface Column {
   name: string;
@@ -49,11 +50,11 @@ export function LineEditor({ options, columns, header, total, submitLabel, onPic
         <div key={i} className="grid grid-cols-2 gap-2 rounded-2xl bg-[#f7f8fc] p-3 sm:grid-cols-6">
           <label className="col-span-2 text-xs text-muted sm:col-span-6">
             <span className="flex justify-between">
-              Medicine
-              {lines.length > 1 && <button type="button" onClick={() => setLines(lines.filter((_, x) => x !== i))} className="font-medium text-red-600">Remove</button>}
+              {t("Medicine")}
+              {lines.length > 1 && <button type="button" onClick={() => setLines(lines.filter((_, x) => x !== i))} className="font-medium text-red-600">{t("Remove")}</button>}
             </span>
             <select required value={line.medicine_id} onChange={(e) => patch(i, { medicine_id: e.target.value, ...onPick(Number(e.target.value)) })} className={cell}>
-              <option value="">Choose...</option>
+              <option value="">{t("Choose...")}</option>
               {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
           </label>
@@ -65,12 +66,12 @@ export function LineEditor({ options, columns, header, total, submitLabel, onPic
           ))}
         </div>
       ))}
-      <Button variant="ghost" small onClick={() => setLines([...lines, { medicine_id: '' }])}>+ Add line</Button>
+      <Button variant="ghost" small onClick={() => setLines([...lines, { medicine_id: '' }])}>{t("+ Add line")}</Button>
       <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
         <div className="text-lg font-semibold text-ink">{total(lines)}</div>
         <div className="flex gap-2">
-          <Button variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button type="submit" disabled={busy}>{busy ? 'Saving...' : submitLabel}</Button>
+          <Button variant="ghost" onClick={onClose}>{t("Cancel")}</Button>
+          <Button type="submit" disabled={busy}>{busy ? t("Saving...") : submitLabel}</Button>
         </div>
       </div>
     </form>

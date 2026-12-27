@@ -5,6 +5,7 @@ import { LineEditor } from '@/components/LineEditor';
 import { esc, letterhead, printHtml } from '@/components/Receipt';
 import { api, useApi, type Customer, type Medicine } from '@/lib/api';
 import { day, isoDay, METHOD_LABEL, num, PAY_METHODS, tzs } from '@/lib/format';
+import { t } from '@/lib/i18n';
 
 export default function Invoices() {
   const { settings } = useSession();
@@ -20,8 +21,8 @@ export default function Invoices() {
 
   const print = (i: any) =>
     printHtml(
-      `Invoice ${i.id}`,
-      `${letterhead(settings)}<p class="b">INVOICE INV-${i.id}</p><p>Bill to: ${esc(i.customer)} ${esc(i.customer_phone)}</p><p>Date: ${day(i.created_at)} · Due: ${day(i.due_date)}</p><hr>
+      `${t('Invoice ')}${i.id}`,
+      `${letterhead(settings)}<p class="b">${t('INVOICE INV-')}${i.id}</p><p>${t('Bill to: ')}${esc(i.customer)} ${esc(i.customer_phone)}</p><p>${t('Date: ')}${day(i.created_at)}${t(' · Due: ')}${day(i.due_date)}</p><hr>
 <table><tr><th>Item</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Amount</th></tr>${i.items
         .map((x: any) => `<tr><td>${esc(x.name)} ${esc(x.strength)}</td><td class="r">${x.quantity}</td><td class="r">${num(x.unit_price)}</td><td class="r">${num(x.quantity * x.unit_price)}</td></tr>`)
         .join('')}</table><hr><p class="r b">TOTAL ${tzs(i.total)}</p>${i.note ? `<p>${esc(i.note)}</p>` : ''}`,
@@ -30,15 +31,15 @@ export default function Invoices() {
 
   return (
     <Page>
-      <PageHead title="Invoices" sub="Bill customers now, take the stock out when they pay" actions={<Button onClick={() => setCreating(true)}>New invoice</Button>} />
+      <PageHead title={t("Invoices")} sub={t("Bill customers now, take the stock out when they pay")} actions={<Button onClick={() => setCreating(true)}>{t("New invoice")}</Button>} />
       <Stats>
-        <Stat tone="brand" label="Unpaid" value={tzs(sum(unpaid))} />
-        <Stat label="Overdue" value={tzs(sum(unpaid.filter((i) => i.overdue)))} />
-        <Stat label="Open invoices" value={num(unpaid.length)} />
-        <Stat label="Paid" value={num(data?.filter((i) => i.status === 'paid').length ?? 0)} />
+        <Stat tone="brand" label={t("Unpaid")} value={tzs(sum(unpaid))} />
+        <Stat label={t("Overdue")} value={tzs(sum(unpaid.filter((i) => i.overdue)))} />
+        <Stat label={t("Open invoices")} value={num(unpaid.length)} />
+        <Stat label={t("Paid")} value={num(data?.filter((i) => i.status === 'paid').length ?? 0)} />
       </Stats>
       <Panel>
-        <Table head={['Invoice', 'Customer', 'Due', 'Status', 'Total', '']} rows={data} error={error} empty="No invoices yet.">
+        <Table head={[t("Invoice"), t("Customer"), t("Due"), t("Status"), t("Total"), '']} rows={data} error={error} empty={t("No invoices yet.")}>
           {(i) => (
             <tr key={i.id}>
               <td className="font-medium text-ink">INV-{i.id}</td>
@@ -48,11 +49,11 @@ export default function Invoices() {
               <td className="text-ink">{tzs(i.total)}</td>
               <td>
                 <div className="flex justify-end gap-1.5">
-                  <Button small variant="ghost" onClick={() => print(i)}>Print</Button>
+                  <Button small variant="ghost" onClick={() => print(i)}>{t("Print")}</Button>
                   {i.status === 'unpaid' && (
                     <>
-                      <Button small onClick={() => setPaying({ id: i.id, method: 'cash' })}>Mark paid</Button>
-                      <Button small variant="danger" onClick={async () => { if (confirm(`Cancel invoice INV-${i.id}?`)) { await api(`invoices/${i.id}/cancel`, {}).catch((e) => alert(e.message)); reload(); } }}>Cancel</Button>
+                      <Button small onClick={() => setPaying({ id: i.id, method: 'cash' })}>{t("Mark paid")}</Button>
+                      <Button small variant="danger" onClick={async () => { if (confirm(`${t('Cancel invoice INV-')}${i.id}?`)) { await api(`invoices/${i.id}/cancel`, {}).catch((e) => alert(e.message)); reload(); } }}>{t("Cancel")}</Button>
                     </>
                   )}
                 </div>
@@ -62,24 +63,24 @@ export default function Invoices() {
         </Table>
       </Panel>
 
-      <Modal open={creating} title="New invoice" onClose={() => setCreating(false)} wide>
+      <Modal open={creating} title={t("New invoice")} onClose={() => setCreating(false)} wide>
         <LineEditor
-          options={medicines.data?.medicines.map((m) => ({ value: m.id, label: `${m.name} ${m.strength ?? ''} (${m.sellable} in stock)` })) ?? []}
-          columns={[{ name: 'quantity', label: 'Quantity', type: 'number' }, { name: 'unit_price', label: 'Unit price', type: 'number' }]}
+          options={medicines.data?.medicines.map((m) => ({ value: m.id, label: `${m.name} ${m.strength ?? ''} (${m.sellable}${t(' in stock')})` })) ?? []}
+          columns={[{ name: 'quantity', label: t("Quantity"), type: 'number' }, { name: 'unit_price', label: t("Unit price"), type: 'number' }]}
           onPick={(id) => ({ unit_price: String(byId.get(id)?.price ?? ''), quantity: '1' })}
           header={
             <div className="grid gap-3 sm:grid-cols-3">
-              <Select label="Customer" required value={form.customer_id} onChange={(e) => setForm({ ...form, customer_id: e.target.value })}>
-                <option value="">Choose...</option>
+              <Select label={t("Customer")} required value={form.customer_id} onChange={(e) => setForm({ ...form, customer_id: e.target.value })}>
+                <option value="">{t("Choose...")}</option>
                 {customers.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </Select>
-              <Field label="Due date" type="date" required value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} />
-              <Field label="Note" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
-              {customers.data?.length === 0 && <p className="text-xs text-amber-700 sm:col-span-3">Add a customer first, on the Customers page.</p>}
+              <Field label={t("Due date")} type="date" required value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} />
+              <Field label={t("Note")} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
+              {customers.data?.length === 0 && <p className="text-xs text-amber-700 sm:col-span-3">{t("Add a customer first, on the Customers page.")}</p>}
             </div>
           }
           total={(lines) => tzs(lines.reduce((a, l) => a + Number(l.quantity || 0) * Number(l.unit_price || 0), 0))}
-          submitLabel="Create invoice"
+          submitLabel={t("Create invoice")}
           onClose={() => setCreating(false)}
           onSubmit={async (items) => {
             await api('invoices', { ...form, items });
@@ -90,14 +91,14 @@ export default function Invoices() {
       </Modal>
 
       <FormModal
-        title="Record payment"
+        title={t("Record payment")}
         initial={paying}
         onClose={() => setPaying(null)}
-        submitLabel="Mark paid"
-        note="This records a sale and takes the items out of stock. Choose Credit to hand over the goods and collect later."
+        submitLabel={t("Mark paid")}
+        note={t("This records a sale and takes the items out of stock. Choose Credit to hand over the goods and collect later.")}
         fields={[
-          { name: 'method', label: 'Payment method', required: true, options: [...PAY_METHODS, 'credit'].map((m) => ({ value: m, label: METHOD_LABEL[m] })) },
-          { name: 'reference', label: 'Reference' },
+          { name: 'method', label: t("Payment method"), required: true, options: [...PAY_METHODS, 'credit'].map((m) => ({ value: m, label: METHOD_LABEL[m] })) },
+          { name: 'reference', label: t("Reference") },
         ]}
         onSubmit={async (v) => {
           await api(`invoices/${v.id}/pay`, v);

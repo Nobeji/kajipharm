@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { User } from '@/lib/api';
+import { LanguageToggle, t } from '@/lib/i18n';
 import { PAGES } from '@/pages';
 
 const navStroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -26,7 +27,7 @@ function ThemeToggle() {
     setDark(!dark);
   };
   return (
-    <button type="button" onClick={toggle} aria-label={dark ? 'Light mode' : 'Dark mode'} title={dark ? 'Light mode' : 'Dark mode'} className="grid h-9 w-9 place-items-center rounded-full border border-line bg-white text-muted hover:text-ink">
+    <button type="button" onClick={toggle} aria-label={dark ? t('Light mode') : t('Dark mode')} title={dark ? t('Light mode') : t('Dark mode')} className="grid h-9 w-9 place-items-center rounded-full border border-line bg-white text-muted hover:text-ink">
       <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" {...navStroke}>
         {dark ? <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" /></> : <path d="M20 14.5A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z" />}
       </svg>
@@ -65,11 +66,11 @@ export function AppShell({ user, businessName, pending, onSignOut, children }: {
           const active = pathname === item.path;
           return (
             <div key={item.path}>
-              {item.section && item.section !== nav[i - 1]?.section && <p className="px-4 pb-1.5 pt-4 text-[11px] font-semibold uppercase tracking-wider text-muted/70">{item.section}</p>}
+              {item.section && item.section !== nav[i - 1]?.section && <p className="px-4 pb-1.5 pt-4 text-[11px] font-semibold uppercase tracking-wider text-muted/70">{t(item.section)}</p>}
               <Link to={item.path} className={`relative flex items-center gap-3 rounded-2xl px-4 py-2.5 text-sm transition-colors ${active ? 'text-brand-700' : 'text-muted hover:bg-[#f0fdfa] hover:text-ink'}`}>
                 {active && <motion.span layoutId={`${id}-nav`} className="absolute inset-0 rounded-2xl bg-brand-50" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
                 <svg viewBox="0 0 24 24" className="relative h-[18px] w-[18px]" aria-hidden="true" {...navStroke}>{item.icon}</svg>
-                <span className="relative flex-1">{item.label}</span>
+                <span className="relative flex-1">{t(item.label)}</span>
                 {item.path === '/approvals' && pending > 0 && <span className="relative grid h-5 min-w-5 place-items-center rounded-full bg-brand-600 px-1.5 text-[11px] font-semibold text-white">{pending}</span>}
               </Link>
             </div>
@@ -96,20 +97,21 @@ export function AppShell({ user, businessName, pending, onSignOut, children }: {
       <div className="lg:pl-64">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-line bg-white/85 px-4 backdrop-blur-xl sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <button type="button" onClick={() => setOpen(true)} aria-label="Menu" className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-white lg:hidden">
+            <button type="button" onClick={() => setOpen(true)} aria-label={t('Menu')} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-white lg:hidden">
               <svg viewBox="0 0 24 24" className="h-5 w-5" {...navStroke}><path d="M4 7h16M4 12h16M4 17h10" /></svg>
             </button>
             <p className="truncate text-sm font-medium text-ink">{businessName}</p>
           </div>
           <div className="flex items-center gap-2">
+            <LanguageToggle compact />
             <ThemeToggle />
             <div ref={menuRef} className="relative">
-              <button type="button" onClick={() => setMenu((v) => !v)} aria-expanded={menu} aria-label={`Account: ${user.name}`} className="grid h-9 w-9 place-items-center rounded-full bg-brand-600 text-sm font-semibold text-white">{initials}</button>
+              <button type="button" onClick={() => setMenu((v) => !v)} aria-expanded={menu} aria-label={`${t('Account: ')}${user.name}`} className="grid h-9 w-9 place-items-center rounded-full bg-brand-600 text-sm font-semibold text-white">{initials}</button>
               <div className={`absolute right-0 top-11 z-50 w-56 rounded-2xl border border-line bg-white p-2 shadow-xl transition ${menu ? 'visible opacity-100' : 'invisible opacity-0'}`}>
                 <p className="truncate px-3 pt-2 text-sm font-medium text-ink">{user.name}</p>
                 <p className="truncate px-3 pb-2 text-xs capitalize text-muted">{user.username} · {user.role}</p>
-                <Link to="/settings" className="block rounded-xl px-3 py-2 text-sm text-ink hover:bg-[#f0fdfa]">Account &amp; password</Link>
-                <button type="button" onClick={onSignOut} className="block w-full rounded-xl px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50">Sign out</button>
+                <Link to="/settings" className="block rounded-xl px-3 py-2 text-sm text-ink hover:bg-[#f0fdfa]">{t('Account & password')}</Link>
+                <button type="button" onClick={onSignOut} className="block w-full rounded-xl px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50">{t('Sign out')}</button>
               </div>
             </div>
           </div>

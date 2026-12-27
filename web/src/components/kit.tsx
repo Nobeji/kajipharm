@@ -1,6 +1,7 @@
 // UI components following the mkononi360 POS kit.
 import { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { t } from '@/lib/i18n';
 
 export function Page({ children }: { children: React.ReactNode }) {
   return <div className="mx-auto max-w-7xl space-y-6">{children}</div>;
@@ -82,7 +83,7 @@ export function Alert({ tone = 'error', children }: { tone?: 'error' | 'success'
 }
 
 /** A table that scrolls sideways on small screens. Shows loading and empty states from `rows`. */
-export function Table<T>({ head, rows, error, children, empty = 'Nothing here yet.' }: { head: string[]; rows: T[] | undefined; error?: string; children: (row: T, i: number) => React.ReactNode; empty?: string }) {
+export function Table<T>({ head, rows, error, children, empty = t("Nothing here yet.") }: { head: string[]; rows: T[] | undefined; error?: string; children: (row: T, i: number) => React.ReactNode; empty?: string }) {
   if (error) return <Alert>{error}</Alert>;
   return (
     <div className="overflow-x-auto">
@@ -98,7 +99,7 @@ export function Table<T>({ head, rows, error, children, empty = 'Nothing here ye
         </thead>
         <tbody className="divide-y divide-line/70">{rows?.map(children)}</tbody>
       </table>
-      {!rows?.length && <p className="py-10 text-center text-sm text-muted">{rows ? empty : 'Loading...'}</p>}
+      {!rows?.length && <p className="py-10 text-center text-sm text-muted">{rows ? empty : t("Loading...")}</p>}
     </div>
   );
 }
@@ -134,7 +135,7 @@ export function Modal({ open, title, onClose, children, wide = false }: { open: 
           >
             <div className="mb-5 flex items-center justify-between gap-4">
               <h2 id={titleId} className="text-xl font-normal tracking-tight text-ink">{title}</h2>
-              <button type="button" onClick={onClose} aria-label="Close" className="grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-[#f0fdfa] hover:text-ink">
+              <button type="button" onClick={onClose} aria-label={t("Close")} className="grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-[#f0fdfa] hover:text-ink">
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
               </button>
             </div>
@@ -182,7 +183,7 @@ export interface FieldSpec {
 export type FormValues = Record<string, any>;
 
 /** A modal form. It is open while `initial` is not null; a failed save keeps it open and shows why. */
-export function FormModal({ title, fields, initial, onClose, onSubmit, submitLabel = 'Save', note, wide }: { title: string; fields: FieldSpec[]; initial: FormValues | null; onClose: () => void; onSubmit: (values: FormValues) => Promise<unknown>; submitLabel?: string; note?: React.ReactNode; wide?: boolean }) {
+export function FormModal({ title, fields, initial, onClose, onSubmit, submitLabel = t("Save"), note, wide }: { title: string; fields: FieldSpec[]; initial: FormValues | null; onClose: () => void; onSubmit: (values: FormValues) => Promise<unknown>; submitLabel?: string; note?: React.ReactNode; wide?: boolean }) {
   return (
     <Modal open={initial !== null} title={title} onClose={onClose} wide={wide}>
       {initial && <Form fields={fields} initial={initial} onClose={onClose} onSubmit={onSubmit} submitLabel={submitLabel} note={note} />}
@@ -224,7 +225,7 @@ function Form({ fields, initial, onClose, onSubmit, submitLabel, note }: { field
               </label>
             ) : f.options ? (
               <Select label={f.label} required={f.required} value={values[f.name] ?? ''} onChange={(e) => set(f.name, e.target.value)}>
-                <option value="">{f.required ? 'Choose...' : 'None'}</option>
+                <option value="">{f.required ? t("Choose...") : t("None")}</option>
                 {f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
               </Select>
             ) : (
@@ -248,8 +249,8 @@ function Form({ fields, initial, onClose, onSubmit, submitLabel, note }: { field
         ))}
       </div>
       <div className="flex justify-end gap-2">
-        <Button variant="ghost" onClick={onClose}>Cancel</Button>
-        <Button type="submit" disabled={busy}>{busy ? 'Saving...' : submitLabel}</Button>
+        <Button variant="ghost" onClick={onClose}>{t("Cancel")}</Button>
+        <Button type="submit" disabled={busy}>{busy ? t("Saving...") : submitLabel}</Button>
       </div>
     </form>
   );
@@ -267,13 +268,13 @@ export function Tabs<T extends string>({ value, onChange, options }: { value: T;
   );
 }
 
-export function SearchBox({ value, onChange, placeholder = 'Search...' }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
+export function SearchBox({ value, onChange, placeholder = t("Search...") }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
   return <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} className="w-full rounded-full border border-line bg-white px-4 py-2.5 text-sm outline-none focus:border-brand-500 sm:w-64" />;
 }
 
 /* Simple bar chart in brand blue; the last bar (latest) is highlighted */
 export function BarChart({ data, format }: { data: { label: string; value: number }[]; format: (n: number) => string }) {
-  if (!data.length) return <p className="py-10 text-center text-sm text-muted">No sales in this period.</p>;
+  if (!data.length) return <p className="py-10 text-center text-sm text-muted">{t("No sales in this period.")}</p>;
   const max = Math.max(...data.map((d) => d.value), 1);
   return (
     <div className="flex h-48 items-end gap-1 sm:gap-2">
@@ -296,7 +297,7 @@ export function BarChart({ data, format }: { data: { label: string; value: numbe
 }
 
 export function ShareBar({ parts }: { parts: { label: string; value: number }[] }) {
-  if (!parts.length) return <p className="text-sm text-muted">Nothing here yet.</p>;
+  if (!parts.length) return <p className="text-sm text-muted">{t("Nothing here yet.")}</p>;
   const total = parts.reduce((a, p) => a + p.value, 0) || 1;
   const colors = ['bg-brand-600', 'bg-brand-400', 'bg-[#0d9488]', 'bg-leaf-500', 'bg-brand-200', 'bg-amber-400'];
   return (
